@@ -10,12 +10,13 @@ import {
   type PlayMode,
   type PlayerMark,
   type RoomStatePayload,
-  type ScoreBoard,
+  type ScoreBoard as SessionScoreBoard,
   type ThemeMode,
 } from '../game/types';
+import type { CareerStats } from '../game/careerStats';
 import { TicTacToeBoard } from './TicTacToeBoard';
 import { ConnectFourBoard } from './ConnectFourBoard';
-import { KissMarkSvg } from './KissDoodles';
+import { ScoreBoard } from './ScoreBoard';
 
 interface GameArenaProps {
   game: GameSnapshot;
@@ -24,7 +25,8 @@ interface GameArenaProps {
   mySlot: PlayerMark;
   p1Name: string;
   p2Name: string;
-  scores: ScoreBoard;
+  scores: SessionScoreBoard;
+  careerStats: CareerStats;
   botThinking: boolean;
   muted: boolean;
   theme: ThemeMode;
@@ -37,6 +39,7 @@ interface GameArenaProps {
   onQuickRestart: () => void;
   onReopenGameOver: () => void;
   onSwitchGame: (next: GameType, grid?: ConnectFourGridId) => void;
+  onResetCareerStats: () => void;
 }
 
 export const GameArena: React.FC<GameArenaProps> = ({
@@ -47,6 +50,7 @@ export const GameArena: React.FC<GameArenaProps> = ({
   p1Name,
   p2Name,
   scores,
+  careerStats,
   botThinking,
   muted,
   theme,
@@ -59,6 +63,7 @@ export const GameArena: React.FC<GameArenaProps> = ({
   onQuickRestart,
   onReopenGameOver,
   onSwitchGame,
+  onResetCareerStats,
 }) => {
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -109,64 +114,20 @@ export const GameArena: React.FC<GameArenaProps> = ({
     <div className="relative volk-canvas min-h-screen w-full flex flex-col justify-between px-3 sm:px-8 py-3.5 sm:py-5 overflow-x-hidden">
 
       {/* Unified Perimeter Top HUD Strip (Apple iOS minimal) */}
-      <header className="relative z-10 w-full max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
+      <header className="relative z-30 w-full max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
         <div className="flex items-center justify-between sm:contents gap-2">
-          {/* Left: Scoreboard & Player Nameplates */}
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-            {/* Player 1 (Kiss Rose) */}
-            <div
-              className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-2xl transition-all min-w-0 ${
-                p1Active
-                  ? 'bg-white dark:bg-[#2a1c22] ring-2 ring-[#ff2d55] shadow-sm'
-                  : 'bg-white/85 dark:bg-[#1c1c24]/90 border border-black/[0.07] dark:border-white/[0.09]'
-              }`}
-            >
-              <KissMarkSvg className="w-4 h-3 shrink-0" color="#FF2D55" />
-              <div className="leading-tight min-w-0">
-                <span className="block text-[11px] text-[#6d6469] dark:text-[#a2a2b3] max-w-[68px] sm:max-w-[100px] truncate">
-                  {p1Name}
-                  {playMode === 'online' && mySlot === 1 ? ' (You)' : ''}
-                </span>
-                <span
-                  className="font-mono text-base sm:text-lg font-bold text-[#1d1d22] dark:text-[#f5f5f8] tabular-nums"
-                  data-testid="score-p1"
-                >
-                  {scores.p1}
-                </span>
-              </div>
-            </div>
-
-            <span
-              className="text-xs text-[#9c8c94] dark:text-[#6f6f82] select-none shrink-0"
-              style={{ fontFamily: 'var(--font-doodle)' }}
-              aria-hidden="true"
-            >
-              vs
-            </span>
-
-            {/* Player 2 (Sunny Gold) */}
-            <div
-              className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-2xl transition-all min-w-0 ${
-                p2Active
-                  ? 'bg-white dark:bg-[#2a2417] ring-2 ring-[#ff9f0a] shadow-sm'
-                  : 'bg-white/85 dark:bg-[#1c1c24]/90 border border-black/[0.07] dark:border-white/[0.09]'
-              }`}
-            >
-              <KissMarkSvg className="w-4 h-3 shrink-0" color="#FF9F0A" />
-              <div className="leading-tight min-w-0">
-                <span className="block text-[11px] text-[#6d6469] dark:text-[#a2a2b3] max-w-[68px] sm:max-w-[105px] truncate">
-                  {p2Name}
-                  {playMode === 'online' && mySlot === 2 ? ' (You)' : ''}
-                </span>
-                <span
-                  className="font-mono text-base sm:text-lg font-bold text-[#1d1d22] dark:text-[#f5f5f8] tabular-nums"
-                  data-testid="score-p2"
-                >
-                  {scores.p2}
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* Left: Extended ScoreBoard (Session + Lifetime Career Stats) */}
+          <ScoreBoard
+            p1Name={p1Name}
+            p2Name={p2Name}
+            scores={scores}
+            careerStats={careerStats}
+            playMode={playMode}
+            mySlot={mySlot}
+            p1Active={p1Active}
+            p2Active={p2Active}
+            onResetCareerStats={onResetCareerStats}
+          />
 
           {/* Right: iOS Square Utility Buttons (Theme, Mute [M], Restart [R], Pause [P]) */}
           <div className="sm:order-3 flex items-center gap-1.5 shrink-0">

@@ -12,10 +12,12 @@ import {
   type ThemeMode,
 } from '../game/types';
 import { applyGameMove, createInitialGame } from '../game/rules';
+import type { CareerStats } from '../game/careerStats';
 import { BrandEmblem } from './BrandEmblem';
 import { TicTacToeBoard } from './TicTacToeBoard';
 import { ConnectFourBoard } from './ConnectFourBoard';
 import { KissMarkSvg } from './KissDoodles';
+import { CareerStatsPanel } from './ScoreBoard';
 
 interface TitleScreenProps {
   gameType: GameType;
@@ -38,6 +40,8 @@ interface TitleScreenProps {
   connecting: boolean;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  careerStats: CareerStats;
+  onResetCareerStats: () => void;
   onStartMatch: () => void;
 }
 
@@ -98,6 +102,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   connecting,
   theme,
   onToggleTheme,
+  careerStats,
+  onResetCareerStats,
   onStartMatch,
 }) => {
   const [previewOverride, setPreviewOverride] = useState<{
@@ -505,13 +511,21 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               )}
             </div>
             <p
-              className="mt-4 text-sm text-[#7f7178] dark:text-[#9a9aad] text-center"
+              className="mt-3 text-sm text-[#7f7178] dark:text-[#9a9aad] text-center"
               style={{ fontFamily: 'var(--font-doodle)' }}
             >
               {activePreview.winner !== null
                 ? 'Tap any slot to reset the preview board'
                 : 'Tap the board to test moves'}
             </p>
+
+            <div className="mt-5 w-full max-w-md">
+              <CareerStatsPanel
+                careerStats={careerStats}
+                onResetCareerStats={onResetCareerStats}
+                compact
+              />
+            </div>
           </section>
         </div>
       </div>

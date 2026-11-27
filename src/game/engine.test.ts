@@ -10,6 +10,14 @@ import {
 import { getBestTicTacToeMove } from './ticTacToeAi.ts';
 import { getBestConnectFourMove, hasFourInARow } from './connectFourAi.ts';
 import { RoomManager } from './roomManager.ts';
+import {
+  createEmptyCareerStats,
+  formatWinLossRatio,
+  getTotalGames,
+  getWinRatePercent,
+  parseCareerStats,
+  recordCareerOutcome,
+} from './careerStats.ts';
 import type { CellValue, PlayerMark } from './types.ts';
 
 test('Tic-Tac-Toe rules detect horizontal, vertical, diagonal wins and draws', () => {
@@ -279,3 +287,34 @@ test('Connect Four multi-grid variants (6x5 Travel, 8x7 Giant, 9x7 Jumbo) valida
     assert.equal(winMove?.col, v.cols - 1, `Expected immediate vertical win on ${v.id}`);
   }
 });
+
+test('CareerStats tracks lifetime totals, win/loss ratio, win rate, streaks, and handles corrupt JSON', () => {
+  let stats = createEmptyCareerStats();
+  assert.equal(getTotalGames(stats.total), 0);
+  assert.equal(getWinRatePercent(stats.total), 0);
+  assert.equal(formatWinLossRatio(stats.total), '0.00');
+
+  stats = recordCareerOutcome(stats, 'tictactoe', 'win', 100);
+  stats = recordCareerOutcome(stats, 'connect4', 'win', 200);
+  assert.equal(stats.currentWinStreak, 2);
+  assert.equal(stats.bestWinStreak, 2);
+  assert.equal(formatWinLossRatio(stats.total), '2.00');
+
+  stats = recordCareerOutcome(stats, 'tictactoe', 'loss', 300);
+  stats = recordCareerOutcome(stats, 'connect4', 'draw', 400);
+  assert.equal(getTotalGames(stats.total), 4);
+  assert.equal(getWinRatePercent(stats.total), 50);
+  assert.equal(formatWinLossRatio(stats.total), '2.00');
+  assert.equal(stats.currentWinStreak, 0);
+  assert.equal(stats.bestWinStreak, 2);
+  assert.deepEqual(stats.byGame.tictactoe, { wins: 1, losses: 1, draws: 0 });
+  assert.deepEqual(stats.byGame.connect4, { wins: 1, losses: 0, draws: 1 });
+
+  // Round-trip serialization & corrupt JSON resilience
+  const restored = parseCareerStats(JSON.stringify(stats));
+  assert.deepEqual(restored, stats);
+
+  const fallback = parseCareerStats('{not-valid-json');
+  assert.equal(getTotalGames(fallback.total), 0);
+});
+

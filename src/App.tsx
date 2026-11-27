@@ -11,6 +11,13 @@ import type {
   ThemeMode,
 } from './game/types';
 import { applyGameMove, createInitialGame, otherPlayer } from './game/rules';
+import {
+  type CareerStats,
+  clearCareerStats,
+  loadCareerStats,
+  recordCareerOutcome,
+  saveCareerStats,
+} from './game/careerStats';
 import { getBestTicTacToeMove } from './game/ticTacToeAi';
 import { getBestConnectFourMove } from './game/connectFourAi';
 import { useMultiplayerSocket } from './hooks/useMultiplayerSocket';
@@ -53,6 +60,9 @@ export default function App() {
 
   // Light / Dark Mode Theme State
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+
+  // Persistent Career Statistics (localStorage)
+  const [careerStats, setCareerStats] = useState<CareerStats>(loadCareerStats);
 
   // Setup configuration
   const [gameType, setGameType] = useState<GameType>('tictactoe');
@@ -104,6 +114,23 @@ export default function App() {
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const recordFinishedMatch = useCallback(
+    (finishedGameType: GameType, winner: GameSnapshot['winner'], slot: PlayerMark) => {
+      if (winner === null) return;
+      const outcome = winner === 'draw' ? 'draw' : winner === slot ? 'win' : 'loss';
+      setCareerStats((prev) => {
+        const next = recordCareerOutcome(prev, finishedGameType, outcome);
+        saveCareerStats(next);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const handleResetCareerStats = useCallback(() => {
+    setCareerStats(clearCareerStats());
   }, []);
 
   const clearTimers = useCallback(() => {
@@ -182,6 +209,7 @@ export default function App() {
 
     if (g.winner !== null && prevOnlineWinnerRef.current === null) {
       setBoardInspected(false);
+      recordFinishedMatch(g.gameType, g.winner, mySlot);
       if (g.winner === 'draw') playDrawTone();
       else if (g.winner === mySlot) playVictoryChime();
       else playDefeatTone();
@@ -197,7 +225,7 @@ export default function App() {
       setBoardInspected(false);
     }
     prevOnlineWinnerRef.current = g.winner;
-  }, [isOnlineActive, mp.room, mySlot]);
+  }, [isOnlineActive, mp.room, mySlot, recordFinishedMatch]);
 
   // Trigger Bot move whenever it is Bot's turn in local playing state
   useEffect(() => {
@@ -243,6 +271,7 @@ export default function App() {
           p2: prev.p2 + (w === 2 ? 1 : 0),
           draws: prev.draws + (w === 'draw' ? 1 : 0),
         }));
+        recordFinishedMatch(res.next.gameType, w, mySlot);
         setPhase('gameover');
         setBoardInspected(false);
 
@@ -262,7 +291,7 @@ export default function App() {
         botTimerRef.current = null;
       }
     };
-  }, [botSlot, difficulty, localGame, mySlot, phase, playMode]);
+  }, [botSlot, difficulty, localGame, mySlot, phase, playMode, recordFinishedMatch]);
 
   const startLocalBotMatch = useCallback(
     (
@@ -327,6 +356,7 @@ export default function App() {
           p2: prev.p2 + (w === 2 ? 1 : 0),
           draws: prev.draws + (w === 'draw' ? 1 : 0),
         }));
+        recordFinishedMatch(res.next.gameType, w, mySlot);
         setPhase('gameover');
         setBoardInspected(false);
 
@@ -339,7 +369,7 @@ export default function App() {
         }, 520);
       }
     },
-    [botThinking, isOnlineActive, localGame, mp, mySlot, phase],
+    [botThinking, isOnlineActive, localGame, mp, mySlot, phase, recordFinishedMatch],
   );
 
   const handleSwitchGame = useCallback(
@@ -471,6 +501,8 @@ export default function App() {
           connecting={mp.connecting}
           theme={theme}
           onToggleTheme={handleToggleTheme}
+          careerStats={careerStats}
+          onResetCareerStats={handleResetCareerStats}
           onStartMatch={handleStartFromTitle}
         />
       </>
@@ -479,7 +511,6 @@ export default function App() {
 
   return (
     <>
-      <TouchKissLayer />
       <GameArena
         game={activeGame}
         playMode={playMode}
@@ -488,6 +519,7 @@ export default function App() {
         p1Name={p1Name}
         p2Name={p2Name}
         scores={activeScores}
+        careerStats={careerStats}
         botThinking={botThinking}
         muted={muted}
         theme={theme}
@@ -505,6 +537,7 @@ export default function App() {
           setShowGameOverModal(true);
         }}
         onSwitchGame={handleSwitchGame}
+        onResetCareerStats={handleResetCareerStats}
       />
 
       <VictoryKissShower
@@ -542,6 +575,7 @@ export default function App() {
           p1Name={p1Name}
           p2Name={p2Name}
           scores={activeScores}
+          careerStats={careerStats}
           room={mp.room}
           onPlayAgain={() => {
             if (isOnlineActive) {
@@ -556,6 +590,7 @@ export default function App() {
             setShowGameOverModal(false);
           }}
           onQuitToTitle={handleQuitToTitle}
+          onResetCareerStats={handleResetCareerStats}
         />
       )}
     </>

@@ -10,6 +10,8 @@ import {
   type RoomStatePayload,
   type ScoreBoard,
 } from '../game/types';
+import type { CareerStats } from '../game/careerStats';
+import { CareerStatsPanel } from './ScoreBoard';
 
 interface WaitingOverlayProps {
   room: RoomStatePayload;
@@ -274,11 +276,13 @@ interface GameOverModalProps {
   p1Name: string;
   p2Name: string;
   scores: ScoreBoard;
+  careerStats: CareerStats;
   room: RoomStatePayload | null;
   onPlayAgain: () => void;
   onSwitchGame: (next: GameType, grid?: ConnectFourGridId) => void;
   onInspectBoard: () => void;
   onQuitToTitle: () => void;
+  onResetCareerStats: () => void;
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
@@ -288,11 +292,13 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   p1Name,
   p2Name,
   scores,
+  careerStats,
   room,
   onPlayAgain,
   onSwitchGame,
   onInspectBoard,
   onQuitToTitle,
+  onResetCareerStats,
 }) => {
   const otherGame: GameType = game.gameType === 'tictactoe' ? 'connect4' : 'tictactoe';
   const otherGameLabel = otherGame === 'connect4' ? 'Connect Four' : 'Tic-Tac-Toe';
@@ -361,30 +367,44 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           </div>
         </div>
 
-        {/* Frozen Match Metrics */}
-        <div className="mt-5 grid grid-cols-3 gap-2.5 text-center">
-          <div className="rounded-2xl bg-[#f6eff2] dark:bg-[#14141a] border border-black/[0.05] dark:border-white/[0.07] py-3 px-2">
-            <span className="block text-[11px] text-[#756b71] dark:text-[#9090a4] truncate">
-              {p1Name}
-            </span>
-            <span className="mt-0.5 block font-mono text-2xl font-bold text-[#ff2d55] tabular-nums">
-              {scores.p1}
-            </span>
+        {/* Frozen Session Metrics */}
+        <div className="mt-4">
+          <span className="block text-[11px] font-semibold text-[#756b71] dark:text-[#9090a4] mb-1.5">
+            This Session
+          </span>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-2xl bg-[#f6eff2] dark:bg-[#14141a] border border-black/[0.05] dark:border-white/[0.07] py-2.5 px-2">
+              <span className="block text-[11px] text-[#756b71] dark:text-[#9090a4] truncate">
+                {p1Name}
+              </span>
+              <span className="mt-0.5 block font-mono text-xl font-bold text-[#ff2d55] tabular-nums">
+                {scores.p1}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-[#f6eff2] dark:bg-[#14141a] border border-black/[0.05] dark:border-white/[0.07] py-2.5 px-2">
+              <span className="block text-[11px] text-[#756b71] dark:text-[#9090a4]">Draws</span>
+              <span className="mt-0.5 block font-mono text-xl font-bold text-[#1d1d22] dark:text-[#f5f5f8] tabular-nums">
+                {scores.draws}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-[#f6eff2] dark:bg-[#14141a] border border-black/[0.05] dark:border-white/[0.07] py-2.5 px-2">
+              <span className="block text-[11px] text-[#756b71] dark:text-[#9090a4] truncate">
+                {p2Name}
+              </span>
+              <span className="mt-0.5 block font-mono text-xl font-bold text-[#ff9f0a] tabular-nums">
+                {scores.p2}
+              </span>
+            </div>
           </div>
-          <div className="rounded-2xl bg-[#f6eff2] dark:bg-[#14141a] border border-black/[0.05] dark:border-white/[0.07] py-3 px-2">
-            <span className="block text-[11px] text-[#756b71] dark:text-[#9090a4]">Draws</span>
-            <span className="mt-0.5 block font-mono text-2xl font-bold text-[#1d1d22] dark:text-[#f5f5f8] tabular-nums">
-              {scores.draws}
-            </span>
-          </div>
-          <div className="rounded-2xl bg-[#f6eff2] dark:bg-[#14141a] border border-black/[0.05] dark:border-white/[0.07] py-3 px-2">
-            <span className="block text-[11px] text-[#756b71] dark:text-[#9090a4] truncate">
-              {p2Name}
-            </span>
-            <span className="mt-0.5 block font-mono text-2xl font-bold text-[#ff9f0a] tabular-nums">
-              {scores.p2}
-            </span>
-          </div>
+        </div>
+
+        {/* Long-Term Career Statistics (localStorage) */}
+        <div className="mt-3.5">
+          <CareerStatsPanel
+            careerStats={careerStats}
+            onResetCareerStats={onResetCareerStats}
+            compact
+          />
         </div>
 
         {playMode === 'online' && oppRematchReady && !myRematchReady && (
