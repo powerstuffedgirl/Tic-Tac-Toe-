@@ -68,10 +68,6 @@ export const BrandEmblem: React.FC<BrandEmblemProps> = ({ compact = false }) => 
           {/* Tiny sunny dot in bottom-left */}
           <circle cx="15" cy="33" r="4" fill="#FF9F0A" />
         </svg>
-        {/* Little cheeky tilted kiss sticker on corner */}
-        <div className="absolute -top-2 -right-2.5 rotate-12 pointer-events-none">
-          <KissMarkSvg className="w-7 h-5 drop-shadow-sm" color="#FF2D55" />
-        </div>
       </div>
 
       <div>

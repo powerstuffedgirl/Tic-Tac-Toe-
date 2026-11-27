@@ -133,14 +133,6 @@ export const ConnectFourBoard: React.FC<ConnectFourBoardProps> = ({
 
       {/* Apple-minimal sculpted Connect Four board frame */}
       <div className={`relative ios-c4-frame rounded-[26px] ${compact ? 'p-2.5' : 'p-3 sm:p-4'}`}>
-        {/* Cute kiss stickers on frame corners */}
-        <div className="absolute -top-3 -right-2 rotate-12 pointer-events-none z-10">
-          <KissMarkSvg className="w-8 h-6 opacity-90" color="#FF2D55" />
-        </div>
-        <div className="absolute -bottom-2.5 -left-2 -rotate-12 pointer-events-none z-10">
-          <KissMarkSvg className="w-7 h-5 opacity-80" color="#FF6B9D" />
-        </div>
-
         <div className="rounded-[18px] bg-[#f4eaee] dark:bg-[#131319] p-1.5 sm:p-2.5 shadow-[inset_0_2px_6px_rgba(24,18,22,0.06)] dark:shadow-[inset_0_2px_8px_rgba(0,0,0,0.45)]">
           <div
             className={`grid ${gapClass}`}

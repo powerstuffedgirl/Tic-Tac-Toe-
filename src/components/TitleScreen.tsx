@@ -15,7 +15,7 @@ import { applyGameMove, createInitialGame } from '../game/rules';
 import { BrandEmblem } from './BrandEmblem';
 import { TicTacToeBoard } from './TicTacToeBoard';
 import { ConnectFourBoard } from './ConnectFourBoard';
-import { KissAtmosphere, KissMarkSvg } from './KissDoodles';
+import { KissMarkSvg } from './KissDoodles';
 
 interface TitleScreenProps {
   gameType: GameType;
@@ -142,7 +142,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
   return (
     <main className="relative volk-canvas min-h-screen w-full flex flex-col justify-between px-5 sm:px-10 lg:px-14 py-6 sm:py-8 overflow-x-hidden">
-      <KissAtmosphere />
 
       {/* Minimal Top-Right Apple iOS Light/Dark Mode Switch */}
       <div className="relative z-10 w-full max-w-6xl mx-auto flex justify-end">
@@ -510,8 +509,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               style={{ fontFamily: 'var(--font-doodle)' }}
             >
               {activePreview.winner !== null
-                ? 'Tap any slot to reset the doodle board'
-                : 'Tap the board to test moves — xoxo'}
+                ? 'Tap any slot to reset the preview board'
+                : 'Tap the board to test moves'}
             </p>
           </section>
         </div>

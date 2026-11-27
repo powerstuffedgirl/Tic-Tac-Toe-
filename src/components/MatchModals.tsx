@@ -10,7 +10,6 @@ import {
   type RoomStatePayload,
   type ScoreBoard,
 } from '../game/types';
-import { KissMarkSvg } from './KissDoodles';
 
 interface WaitingOverlayProps {
   room: RoomStatePayload;
@@ -61,10 +60,6 @@ export const WaitingRoomModal: React.FC<WaitingOverlayProps> = ({
       aria-labelledby="waiting-room-heading"
     >
       <div className="relative w-full max-w-md ios-card rounded-[28px] p-6 sm:p-7">
-        <div className="absolute -top-3 -right-2 rotate-12 pointer-events-none">
-          <KissMarkSvg className="w-9 h-7" color="#FF2D55" />
-        </div>
-
         <h2
           id="waiting-room-heading"
           className="text-3xl font-bold text-[#1d1d22] dark:text-[#f5f5f8]"
@@ -222,10 +217,6 @@ export const PauseModal: React.FC<PauseModalProps> = ({
       aria-labelledby="pause-heading"
     >
       <div className="relative w-full max-w-sm ios-card rounded-[28px] p-6">
-        <div className="absolute -top-3 -right-2 rotate-12 pointer-events-none">
-          <KissMarkSvg className="w-8 h-6" color="#FF2D55" />
-        </div>
-
         <h2
           id="pause-heading"
           className="text-3xl font-bold text-[#1d1d22] dark:text-[#f5f5f8]"
@@ -345,14 +336,6 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       aria-labelledby="gameover-heading"
     >
       <div className="relative w-full max-w-md ios-card rounded-[28px] p-6 sm:p-7">
-        {/* Cute celebratory kiss marks on corners */}
-        <div className="absolute -top-3.5 -right-2 rotate-14 pointer-events-none">
-          <KissMarkSvg className="w-10 h-7" color="#FF2D55" />
-        </div>
-        <div className="absolute -bottom-3 -left-2 -rotate-14 pointer-events-none">
-          <KissMarkSvg className="w-8 h-6 opacity-85" color="#FF6B9D" />
-        </div>
-
         <div className="flex items-center gap-3.5">
           {!isDraw && (
             <div

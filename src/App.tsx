@@ -18,6 +18,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { GameArena } from './components/GameArena';
 import { GameOverModal, PauseModal, WaitingRoomModal } from './components/MatchModals';
 import { VictoryKissShower } from './components/VictoryKissShower';
+import { TouchKissLayer } from './components/TouchKissLayer';
 import {
   playDefeatTone,
   playDiscDrop,
@@ -432,49 +433,53 @@ export default function App() {
 
   if (effectivePhase === 'title') {
     return (
-      <TitleScreen
-        gameType={gameType}
-        onGameTypeChange={(next) => {
-          setGameType(next);
-          mp.clearError();
-        }}
-        connect4Grid={connect4Grid}
-        onConnect4GridChange={(next) => {
-          setConnect4Grid(next);
-          mp.clearError();
-        }}
-        playMode={playMode}
-        onPlayModeChange={(next) => {
-          setPlayMode(next);
-          mp.clearError();
-        }}
-        difficulty={difficulty}
-        onDifficultyChange={setDifficulty}
-        humanStarts={humanStarts}
-        onHumanStartsChange={setHumanStarts}
-        playerName={playerName}
-        onPlayerNameChange={setPlayerName}
-        joinCode={joinCode}
-        onJoinCodeChange={(next) => {
-          setJoinCode(next);
-          mp.clearError();
-        }}
-        onlineAction={onlineAction}
-        onOnlineActionChange={(next) => {
-          setOnlineAction(next);
-          mp.clearError();
-        }}
-        onlineError={mp.error}
-        connecting={mp.connecting}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onStartMatch={handleStartFromTitle}
-      />
+      <>
+        <TouchKissLayer />
+        <TitleScreen
+          gameType={gameType}
+          onGameTypeChange={(next) => {
+            setGameType(next);
+            mp.clearError();
+          }}
+          connect4Grid={connect4Grid}
+          onConnect4GridChange={(next) => {
+            setConnect4Grid(next);
+            mp.clearError();
+          }}
+          playMode={playMode}
+          onPlayModeChange={(next) => {
+            setPlayMode(next);
+            mp.clearError();
+          }}
+          difficulty={difficulty}
+          onDifficultyChange={setDifficulty}
+          humanStarts={humanStarts}
+          onHumanStartsChange={setHumanStarts}
+          playerName={playerName}
+          onPlayerNameChange={setPlayerName}
+          joinCode={joinCode}
+          onJoinCodeChange={(next) => {
+            setJoinCode(next);
+            mp.clearError();
+          }}
+          onlineAction={onlineAction}
+          onOnlineActionChange={(next) => {
+            setOnlineAction(next);
+            mp.clearError();
+          }}
+          onlineError={mp.error}
+          connecting={mp.connecting}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onStartMatch={handleStartFromTitle}
+        />
+      </>
     );
   }
 
   return (
     <>
+      <TouchKissLayer />
       <GameArena
         game={activeGame}
         playMode={playMode}

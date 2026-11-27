@@ -153,21 +153,32 @@
   will-change: transform;
 }
 
-@keyframes kiss-drift {
-  0%, 100% {
-    transform: translateY(0px) rotate(var(--kiss-rot, -10deg));
+/* Touch/click anywhere vector kiss stamp pop & float (compositor-only) */
+@keyframes touch-kiss-pop {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.35) rotate(var(--kiss-rot, -12deg));
+    opacity: 0;
   }
-  50% {
-    transform: translateY(-5px) rotate(calc(var(--kiss-rot, -10deg) + 4deg));
+  18% {
+    transform: translate3d(-50%, -62%, 0) scale(1.12) rotate(calc(var(--kiss-rot, -12deg) + 6deg));
+    opacity: 0.96;
+  }
+  60% {
+    transform: translate3d(-50%, -125%, 0) scale(1) rotate(var(--kiss-rot, -12deg));
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-50%, -195%, 0) scale(0.84) rotate(calc(var(--kiss-rot, -12deg) - 8deg));
+    opacity: 0;
   }
 }
 
-.animate-kiss-drift {
-  animation: kiss-drift 5.5s ease-in-out infinite;
-  will-change: transform;
+.animate-touch-kiss {
+  animation: touch-kiss-pop 980ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
-/* Celebratory raining & swaying kiss emoji shower (compositor-only transform + opacity) */
+/* Celebratory raining & swaying vector kiss shower (compositor-only transform + opacity) */
 @keyframes kiss-rain {
   0% {
     transform: translate3d(0, -10vh, 0) rotate(var(--start-rot, -18deg)) scale(0.7);
@@ -200,7 +211,7 @@
   .animate-disc-drop,
   .animate-mark-pop,
   .animate-win-pulse,
-  .animate-kiss-drift,
+  .animate-touch-kiss,
   .animate-kiss-rain {
     animation: none !important;
   }

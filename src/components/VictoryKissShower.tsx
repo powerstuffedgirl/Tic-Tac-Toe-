@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
+import { KissMarkSvg } from './KissDoodles';
 
 export interface KissParticle {
   id: number;
-  emoji: string;
+  color: string;
   leftPercent: number;
-  sizePx: number;
+  widthPx: number;
   durationSec: number;
   delaySec: number;
   swayAPx: number;
@@ -14,13 +15,13 @@ export interface KissParticle {
   endRotDeg: number;
 }
 
-const KISS_EMOJIS = ['💋', '💋', '😘', '💋', '😚', '💋'];
+const VECTOR_KISS_COLORS = ['#FF2D55', '#FF4F79', '#FF6B9D', '#FF9F0A', '#E63963'];
 
 /**
- * Generates an evenly distributed deterministic set of celebratory kiss particles
- * across the viewport width so the rain feels lush without clumping.
+ * Generates an evenly distributed deterministic set of celebratory vector kiss marks
+ * across the viewport width (pure SVG vectors, zero emojis).
  */
-export function generateKissParticles(count = 34, seed = 1): KissParticle[] {
+export function generateKissParticles(count = 32, seed = 1): KissParticle[] {
   let state = (seed * 2654435761) >>> 0 || 1;
   const nextRand = (): number => {
     state ^= state << 13;
@@ -38,9 +39,9 @@ export function generateKissParticles(count = 34, seed = 1): KissParticle[] {
 
     return {
       id: i,
-      emoji: KISS_EMOJIS[i % KISS_EMOJIS.length],
+      color: VECTOR_KISS_COLORS[i % VECTOR_KISS_COLORS.length],
       leftPercent,
-      sizePx: 22 + Math.round(nextRand() * 20),
+      widthPx: 26 + Math.round(nextRand() * 22),
       durationSec: Number((2.4 + nextRand() * 2.1).toFixed(2)),
       delaySec: Number((nextRand() * 2.2).toFixed(2)),
       swayAPx: swayDir * swayMag,
@@ -56,19 +57,19 @@ interface VictoryKissShowerProps {
   active: boolean;
   /** Change this value on each new win to vary particle distribution */
   burstKey?: number;
-  /** Number of floating/raining kiss emojis rendered */
+  /** Number of raining vector kiss marks rendered */
   count?: number;
 }
 
 /**
- * Celebratory full-screen overlay that rains and floats animated kiss emojis
- * whenever a player wins a game. Uses pointer-events-none so modals and boards
- * remain completely clickable.
+ * Celebratory full-screen overlay that rains animated SVG vector kiss marks
+ * whenever a player wins a game (zero emojis). Uses pointer-events-none so
+ * modals and boards remain completely clickable.
  */
 export const VictoryKissShower: React.FC<VictoryKissShowerProps> = ({
   active,
   burstKey = 1,
-  count = 34,
+  count = 32,
 }) => {
   const particles = useMemo(
     () => generateKissParticles(count, burstKey),
@@ -84,13 +85,14 @@ export const VictoryKissShower: React.FC<VictoryKissShowerProps> = ({
       className="fixed inset-0 z-50 pointer-events-none overflow-hidden select-none"
     >
       {particles.map((p) => (
-        <span
+        <div
           key={`${burstKey}-${p.id}`}
-          className="absolute top-0 animate-kiss-rain leading-none drop-shadow-[0_4px_10px_rgba(255,45,85,0.28)]"
+          className="absolute top-0 animate-kiss-rain drop-shadow-[0_4px_10px_rgba(255,45,85,0.28)]"
           style={
             {
               left: `${p.leftPercent}%`,
-              fontSize: `${p.sizePx}px`,
+              width: `${p.widthPx}px`,
+              height: `${Math.round(p.widthPx * 0.72)}px`,
               '--fall-duration': `${p.durationSec}s`,
               '--fall-delay': `${p.delaySec}s`,
               '--sway-a': `${p.swayAPx}px`,
@@ -101,8 +103,8 @@ export const VictoryKissShower: React.FC<VictoryKissShowerProps> = ({
             } as React.CSSProperties
           }
         >
-          {p.emoji}
-        </span>
+          <KissMarkSvg className="w-full h-full" color={p.color} />
+        </div>
       ))}
     </div>
   );

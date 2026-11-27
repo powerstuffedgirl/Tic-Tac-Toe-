@@ -15,7 +15,7 @@ import {
 } from '../game/types';
 import { TicTacToeBoard } from './TicTacToeBoard';
 import { ConnectFourBoard } from './ConnectFourBoard';
-import { KissAtmosphere, KissMarkSvg } from './KissDoodles';
+import { KissMarkSvg } from './KissDoodles';
 
 interface GameArenaProps {
   game: GameSnapshot;
@@ -107,7 +107,6 @@ export const GameArena: React.FC<GameArenaProps> = ({
 
   return (
     <div className="relative volk-canvas min-h-screen w-full flex flex-col justify-between px-3 sm:px-8 py-3.5 sm:py-5 overflow-x-hidden">
-      <KissAtmosphere />
 
       {/* Unified Perimeter Top HUD Strip (Apple iOS minimal) */}
       <header className="relative z-10 w-full max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import type { GameSnapshot, PlayerMark } from '../game/types';
-import { KissMarkSvg } from './KissDoodles';
 
 interface TicTacToeBoardProps {
   game: GameSnapshot;
@@ -64,14 +63,6 @@ export const TicTacToeBoard: React.FC<TicTacToeBoardProps> = ({
       className={`relative ios-board-shell rounded-[28px] ${compact ? 'p-3.5' : 'p-4 sm:p-5'} select-none`}
       data-testid="tictactoe-board"
     >
-      {/* Cute tilted kiss sticker tucked on board rim */}
-      <div className="absolute -top-3 -right-2 rotate-12 pointer-events-none z-10">
-        <KissMarkSvg className="w-8 h-6 opacity-90" color="#FF2D55" />
-      </div>
-      <div className="absolute -bottom-2.5 -left-2 -rotate-15 pointer-events-none z-10">
-        <KissMarkSvg className="w-7 h-5 opacity-80" color="#FF6B9D" />
-      </div>
-
       <div className="relative rounded-[20px] bg-[#f4edf0] dark:bg-[#14141a] p-2.5 sm:p-3">
         <div
           className={`grid grid-cols-3 ${compact ? 'gap-2' : 'gap-2.5 sm:gap-3'}`}
