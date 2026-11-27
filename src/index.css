@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-doodle: "Patrick Hand", "Fredoka", cursive, sans-serif;
+  --font-sans: "Fredoka", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Soft Apple-minimal studio surface with subtle dreamy rose warmth */
+.volk-canvas {
+  background-color: #fbf7f8;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 15% 10%, rgba(255, 192, 211, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 60% at 85% 88%, rgba(255, 214, 186, 0.24) 0%, transparent 60%);
+}
+
+.dark .volk-canvas {
+  background-color: #111116;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 15% 10%, rgba(255, 55, 95, 0.13) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 60% at 85% 88%, rgba(124, 92, 255, 0.1) 0%, transparent 60%);
+}
+
+/* Apple iOS minimal soft-elevated card surface */
+.ios-card {
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(24, 24, 30, 0.08);
+  box-shadow:
+    0 12px 32px rgba(28, 18, 24, 0.06),
+    0 2px 6px rgba(28, 18, 24, 0.04);
+}
+
+.dark .ios-card {
+  background-color: rgba(28, 28, 35, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.48),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Apple-minimal sculptural board tray */
+.ios-board-shell {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f1f3 100%);
+  border: 1px solid rgba(24, 24, 30, 0.09);
+  box-shadow:
+    0 20px 50px rgba(34, 18, 26, 0.1),
+    0 4px 12px rgba(34, 18, 26, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark .ios-board-shell {
+  background: linear-gradient(180deg, #21212a 0%, #191920 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.56),
+    0 4px 14px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Connect Four tactile pastel-blue / deep-indigo Apple-clean board frame */
+.ios-c4-frame {
+  background: linear-gradient(180deg, #ffffff 0%, #f5eef1 100%);
+  border: 1.5px solid rgba(255, 45, 85, 0.16);
+  box-shadow:
+    0 22px 52px rgba(42, 18, 30, 0.12),
+    0 4px 12px rgba(42, 18, 30, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark .ios-c4-frame {
+  background: linear-gradient(180deg, #242430 0%, #1b1b24 100%);
+  border: 1.5px solid rgba(255, 100, 130, 0.22);
+  box-shadow:
+    0 26px 56px rgba(0, 0, 0, 0.58),
+    0 4px 14px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Disc gravity drop animation (compositor-only transform) */
+@keyframes disc-drop {
+  0% {
+    transform: translateY(var(--drop-start, -220%));
+    animation-timing-function: cubic-bezier(0.55, 0.04, 0.88, 0.32);
+  }
+  72% {
+    transform: translateY(0%);
+    animation-timing-function: cubic-bezier(0.22, 0.72, 0.4, 1);
+  }
+  84% {
+    transform: translateY(-7%);
+    animation-timing-function: cubic-bezier(0.55, 0.04, 0.85, 0.4);
+  }
+  94% {
+    transform: translateY(0%);
+    animation-timing-function: ease-out;
+  }
+  97% {
+    transform: translateY(-2%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.animate-disc-drop {
+  animation: disc-drop var(--drop-duration, 320ms) forwards;
+  will-change: transform;
+}
+
+@keyframes mark-pop {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-mark-pop {
+  animation: mark-pop 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes win-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+.animate-win-pulse {
+  animation: win-pulse 1.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes kiss-drift {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--kiss-rot, -10deg));
+  }
+  50% {
+    transform: translateY(-5px) rotate(calc(var(--kiss-rot, -10deg) + 4deg));
+  }
+}
+
+.animate-kiss-drift {
+  animation: kiss-drift 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Celebratory raining & swaying kiss emoji shower (compositor-only transform + opacity) */
+@keyframes kiss-rain {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(var(--start-rot, -18deg)) scale(0.7);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translate3d(var(--sway-a, 18px), 6vh, 0) rotate(var(--mid-rot, 12deg)) scale(1.05);
+  }
+  45% {
+    transform: translate3d(var(--sway-b, -22px), 46vh, 0) rotate(var(--start-rot, -18deg)) scale(1);
+    opacity: 0.96;
+  }
+  82% {
+    transform: translate3d(var(--sway-a, 18px), 86vh, 0) rotate(var(--end-rot, 24deg)) scale(0.95);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 108vh, 0) rotate(var(--end-rot, 24deg)) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.animate-kiss-rain {
+  animation: kiss-rain var(--fall-duration, 3.2s) linear var(--fall-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-disc-drop,
+  .animate-mark-pop,
+  .animate-win-pulse,
+  .animate-kiss-drift,
+  .animate-kiss-rain {
+    animation: none !important;
+  }
+}
